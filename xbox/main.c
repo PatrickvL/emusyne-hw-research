@@ -38,6 +38,7 @@
 #ifndef PROBE_NO_SYSTEM
 #include "tests/system/system.h"
 #include "tests/system/gpu_frontend.h"
+#include "tests/system/machine.h"         // after system.h: sy_* helpers
 #endif
 #ifndef PROBE_NO_SOUND
 #include "tests/sound/sound.h"
@@ -221,6 +222,9 @@ int main(void)
          (unsigned)sy_g(0x600800));
     sy_video("before", 0);
     field_sample(0);
+#endif
+#ifndef PROBE_NO_SYSTEM
+    sy_early();                  // first: RAM size and AGP as the program found them
 #endif
 #ifndef PROBE_NO_GRAPHICS
     inherit();                   // before the video mode is set or the GPU started
