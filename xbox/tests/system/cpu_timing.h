@@ -24,7 +24,10 @@
 //   adder's latency, a check of the method). Then sy_fpu_end's "cw sw tags" line.
 // tm_branch: "jmp", "jz_taken" and "jnz_not_taken" (each to the next instruction, unrolled), "nop" (unrolled, for
 //   comparison), "dec_jnz" (a loop of DEC ECX; JNZ), "nop2_dec_jnz" (two NOPs in that loop) and "loop" (the LOOP
-//   instruction), each "NAME per X N1:T1 N2:T2" (unrolled copies, or loop iterations).
+//   instruction), then "jmp16" and "jz_taken16" (the same taken jumps 16 bytes apart, each over 14 bytes that do not
+//   run: the rows above have a jump every 2 bytes, eight in each 16 bytes of code, which may cost what the branch
+//   target buffer does with so many and not what a taken jump does), each "NAME per X N1:T1 N2:T2" (unrolled
+//   copies, or loop iterations).
 // tm_div: "div8", "div16", "div32" (DIV CL, CX, ECX of 1000 by 7, the dividend loaded again before each), then under
 //   precision controls 64 and 24 bits "pcP fdiv", "pcP div32+fdiv" (one of each in turn: a pair), "pcP fsqrt",
 //   "pcP div32+fsqrt", each "per X N1:T1 N2:T2". If the integer and x87 dividers are one unit, a pair costs the sum of
@@ -226,15 +229,20 @@ TM_KERNEL(tm_loop, "", "movl %1, %%ecx", "1:\n\tloop 1b", "")
 TM_LOOPS(dec_jnz)
 TM_LOOPS(nop2_dec_jnz)
 TM_LOOPS(loop)
+// The taken jumps again, one in every 16 bytes: each jumps over 14 bytes of NOPs to the next.
+TM_PAIR(jmp16, "", "", ".byte 0xeb, 0x0e\n\t.fill 14, 1, 0x90", "", 32, 160)
+TM_PAIR(jz_taken16, "", "xorl %%ecx, %%ecx", ".byte 0x74, 0x0e\n\t.fill 14, 1, 0x90", "", 32, 160)
 static void tm_branch(void)
 {
     if (!section_begin("tm_branch")) return;
     const tm_pair rows[] = {TM_ROW(jmp, 32, 160), TM_ROW(jz_taken, 32, 160), TM_ROW(jnz_not_taken, 32, 160), TM_ROW(nop, 32, 160),
-                            TM_ROW(dec_jnz, 32, 160), TM_ROW(nop2_dec_jnz, 32, 160), TM_ROW(loop, 32, 160)};
-    int per[7];
-    for (int k = 0; k < 7; k++) per[k] = tm_pair_line("", &rows[k], 1);
+                            TM_ROW(dec_jnz, 32, 160), TM_ROW(nop2_dec_jnz, 32, 160), TM_ROW(loop, 32, 160),
+                            TM_ROW(jmp16, 32, 160), TM_ROW(jz_taken16, 32, 160)};
+    int per[9];
+    for (int k = 0; k < 9; k++) per[k] = tm_pair_line("", &rows[k], 1);
     out("tm_branch: jmp %s jz taken %s not %s", tm_text(per[0]).text, tm_text(per[1]).text, tm_text(per[2]).text);
     out("tm_branch: dec+jnz loop %s, loop %s", tm_text(per[4]).text, tm_text(per[6]).text);
+    out("tm_branch: 16 bytes apart: jmp %s jz taken %s", tm_text(per[7]).text, tm_text(per[8]).text);
     section_end("tm_branch");
 }
 
