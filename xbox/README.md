@@ -14,24 +14,28 @@ Sections run in this order (names as they appear in the output and in `reference
 
 | Area | Sections | Source |
 |---|---|---|
+| Start-up state (first) | sy_early | tests/system/machine.h |
 | Vertex unit | readback, rdi, mac, ilu, arl, fetch, arl_s1 | tests/vertex/vertex_unit.h |
 | Depth | wcases, zmodes, z24_end, z24_title | tests/raster/depth_range.h |
 | Pixel, combiners | px_c1_* .. px_c8, px_r1 .. px_r20, px_lines, px_points, px_aa2 | tests/pixel/pixel.h |
 | GPU front end | sy_dma_get, mk_pfifo_shadow, mk_report_dma, mk_overlap | tests/system/gpu_frontend.h |
 | System | sy_cpuid, sy_vblank, fields, sy_ptimer .. sy_mxcsr, mk_e9 | tests/system/system.h |
+| System, open questions | sy_port61, sy_tray (reads sector 0 of the DVD drive: a disc in the tray spins up), sy_hdd_info (not yet run on a console) | tests/system/machine.h |
+| Processor timing | tm_rep, tm_fpu, tm_branch, tm_div, tm_int (not yet run on a console) | tests/system/cpu_timing.h |
 | Textures, fixed pipeline | tx_* | tests/textures/textures.h |
 | Current values | imm_diffuse, imm_shadow, imm_fetch | tests/vertex/current_values.h |
 | Polygon offset, clip range | off_cal, off_ends, off_title2 | tests/raster/depth_range.h |
 | Rasterizer | r15_edges, r15_depths, r15_w, r15_textures, r15_quads | tests/raster/rasterizer.h |
 | Textures, later | tx_csc, tx_lodbias, tx_edge, tx_edge_sw, tx_under, pts_size, tx_place | tests/textures/textures.h |
 | Transform constants | xf_context, xf_reset, pg_regs | tests/vertex/transform_constants.h |
-| Graphics contexts, resets | inherit (first, before the video mode is set), ctx_load, pmc_clear | tests/vertex/graphics_context.h |
+| Graphics contexts, resets | inherit (before the video mode is set), ctx_load, pmc_clear | tests/vertex/graphics_context.h |
 | 2D textures in cube-map modes | tx_cube2d | tests/textures/cube_2d.h |
 | Clipping behind the eye, the w-buffer's end | w_straddle, w_limit | tests/raster/clipping.h |
 | Shared edges, depth ties | fill_rule, depth_tie | tests/raster/coverage.h |
 | Rounding in filters and combiner stages | cmb_round (not yet run on a console) | tests/pixel/rounding.h |
 | Blending | bl_x8 | tests/pixel/pixel.h |
 | Sound (APU DSPs) | snd_voice_off, then snd_* | tests/sound/sound.h |
+| The encoder in each video mode (last) | sy_modes (not yet run on a console) | tests/system/machine.h |
 
 Each test file starts with a comment on what its sections measure and how to read their lines. A whole run takes
 about five minutes on a console.
@@ -70,7 +74,9 @@ prefix: `skip snd_*`) selects sections without rebuilding.
 2. Leave one controller plugged in. The screen shows the section running, its number of the total and the time so
    far (`[53/132] sy_cpuid  0:19`), and may flicker. On an HDTV pack it switches to 480i near the start, the mode the
    reference was measured in.
-3. It is done when pages of text appear ending in `-- end --`. A and B turn pages; LT + RT + Back + Start returns to
+3. Near the end, `sy_modes` sets each video mode the AV pack lists for a moment, then the probe's own mode again;
+   the screen may go blank or out of sync meanwhile.
+4. It is done when pages of text appear ending in `-- end --`. A and B turn pages; LT + RT + Back + Start returns to
    the dashboard.
 
 It writes `probe-data.txt` (every section's raw lines), `probe-results.txt` (the screen lines) and `probe-state.txt`
@@ -101,8 +107,8 @@ machine it came from. Most sections were measured on one retail console (kernel 
 1.2/1.3-class board); `pts_size`, `xf_context`, `xf_reset`, `tx_edge_sw`, `snd_voice_off`, `inherit`, `ctx_load`,
 `pmc_clear`, `tx_cube2d`, `w_straddle`, `fill_rule` and `depth_tie` on a development kit (debug kernel
 1.0.4627.32769, HDTV pack); `tx_cube2d` and `w_straddle` gave the same lines on the retail console later. All of it
-comes from runs of the probe builds this suite was made from. `cmb_round` has not been run on a console yet and has
-no reference. One machine is one machine: a rule here may differ on another board revision. Results from other
+comes from runs of the probe builds this suite was made from. `cmb_round`, `sy_early`, `sy_port61`, `sy_tray`,
+`sy_hdd_info`, `sy_modes` and the `tm_*` sections have not been run on a console yet and have no reference. One machine is one machine: a rule here may differ on another board revision. Results from other
 consoles are welcome.
 
 On a debug kernel the sound start-up looks for the voice mix before it starts AC97 output, because on the development
