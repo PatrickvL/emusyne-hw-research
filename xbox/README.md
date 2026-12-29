@@ -35,7 +35,7 @@ Sections run in this order (names as they appear in the output and in `reference
 | Rounding in filters and combiner stages | cmb_round (not yet run on a console) | tests/pixel/rounding.h |
 | Blending | bl_x8 | tests/pixel/pixel.h |
 | Sound (APU DSPs) | snd_voice_off, then snd_* | tests/sound/sound.h |
-| The encoder in each video mode (last) | sy_modes (not yet run on a console) | tests/system/machine.h |
+| The encoder in each video mode (last; only when asked for by name) | sy_modes (not yet run on a console) | tests/system/machine.h |
 
 Each test file starts with a comment on what its sections measure and how to read their lines. A whole run takes
 about five minutes on a console.
@@ -58,6 +58,9 @@ Options:
 - `PROBE_NO_GRAPHICS`, `PROBE_NO_SYSTEM`, `PROBE_NO_SOUND`: leave out a whole area.
 - `PROBE_ONLY=",a,b,"` / `PROBE_SKIP=",a,b,"`: run only, or skip, the sections named (commas around every name), e.g.
   `./build.sh '-DPROBE_SKIP="\",sy_pad,sy_hdd,\""'`.
+- `PROBE_ALSO=",sy_modes,"`: adds `sy_modes` to the run. It is in no run unless named (here, in `PROBE_ONLY`, or in
+  `probe-select.txt`): it sets the console's other video modes, and doing that locked a console in an earlier build
+  (`REMOVED.md`).
 - `PROBE_EMULATOR`: leaves out the few reads an emulator is likely not to model and stop at (GPU error detail
   registers, parts of the APU's register space, `pg_regs`' register reads). Use it for emulator runs; a console run
   should not.
@@ -66,7 +69,8 @@ The Makefile runs `tools/sections.sh` first: it lists every section name in the 
 gives the progress line its total.
 
 At run time, a `probe-select.txt` beside the XBE with lines `only NAME` and/or `skip NAME` (a trailing `*` matches a
-prefix: `skip snd_*`) selects sections without rebuilding.
+prefix: `skip snd_*`) selects sections without rebuilding. A line `also sy_modes` adds `sy_modes` to the run, and
+`only sy_modes` runs it alone; a prefix does not ask for it.
 
 ## Run it on a console
 1. Copy `bin/default.xbe` into a new, empty folder on the hard disk (for example `E:\Apps\xbox-hw-probe`) and start it
@@ -74,8 +78,8 @@ prefix: `skip snd_*`) selects sections without rebuilding.
 2. Leave one controller plugged in. The screen shows the section running, its number of the total and the time so
    far (`[53/132] sy_cpuid  0:19`), and may flicker. On an HDTV pack it switches to 480i near the start, the mode the
    reference was measured in.
-3. Near the end, `sy_modes` sets each video mode the AV pack lists for a moment, then the probe's own mode again;
-   the screen may go blank or out of sync meanwhile.
+3. In a run that asks for `sy_modes` (see Options), it sets each video mode the AV pack lists for a moment near the
+   end, then the probe's own mode again; the screen may go blank or out of sync meanwhile.
 4. It is done when pages of text appear ending in `-- end --`. A and B turn pages; LT + RT + Back + Start returns to
    the dashboard.
 

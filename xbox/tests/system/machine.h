@@ -32,7 +32,8 @@
 //   P the value IO_STATUS_BLOCK.Information held before the call, B its value after, E = B - SIZE (decimal). sy_hdd's
 //   512-byte reads at sectors 2000h-2005h, in order, gave +0 to +5; its larger reads, all at sectors with sector & 7 =
 //   6, gave +6. This sets apart sector & 7, a count of reads, and a value carried over from before the call.
-// sy_modes (last, after the sound sections): "modes N" then "WxH@R" for each mode XVideoListModes gives at 32 bits
+// sy_modes (last, after the sound sections; only in a run that asks for it by name, see harness/data.h: setting the
+//   console's other modes locked a console in an earlier build): "modes N" then "WxH@R" for each mode XVideoListModes gives at 32 bits
 //   for this AV pack and refresh. Then for each, "encoder set ..." after XVideoSetMode and 100 ms, and the GPU's
 //   video registers as sy_vblank's lines (system.h's sy_video_registers); "skipped WxH: no memory" when a frame
 //   would not fit, "skipped mode WxH@R: it stopped a run" for a mode that stopped an earlier run (the others run
@@ -284,7 +285,7 @@ static void sy_hdd_info(void)
 }
 
 // ---------------------------------------------------------------- sy_modes: the encoder in each video mode
-// restore sets the probe's own mode again (main.c's video_set).
+// restore sets the probe's own mode again (main.c's video_set). Not in a run unless asked for by name (section_selected).
 static void sy_modes(void (*restore)(void))
 {
     section_resume("sy_modes", "mode "); // a mode that stopped a run is left out, the others run

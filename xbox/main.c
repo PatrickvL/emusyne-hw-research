@@ -11,7 +11,7 @@
 //
 // The whole suite builds as one translation unit: this file includes the harness (harness/) and then every test
 // file (tests/). A test file's sections are called below, in the order they run; README.md says how to pick
-// sections at build time (PROBE_ONLY, PROBE_SKIP, PROBE_NO_*) or with a probe-select.txt beside the XBE.
+// sections at build time (PROBE_ONLY, PROBE_SKIP, PROBE_ALSO, PROBE_NO_*) or with a probe-select.txt beside the XBE.
 #define PROBE_VERSION "1.0"
 #define PROBE_TITLE "Xbox hardware probe " PROBE_VERSION
 
@@ -324,7 +324,7 @@ int main(void)
     out("sound: left out of this build");
 #endif
 #ifndef PROBE_NO_SYSTEM
-    sy_modes(video_set);         // last: sets each video mode the AV pack lists, then the probe's own again
+    sy_modes(video_set);         // last, and only when asked for by name: sets each video mode the AV pack lists
 #endif
     if (!save_base[0]) out("not saved: run it from the hard disk");
     out("-- end --");
