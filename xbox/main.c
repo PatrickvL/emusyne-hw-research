@@ -287,6 +287,9 @@ int main(void)
     }
     sy_tests();                  // sy_cpuid .. sy_mxcsr
     mk_e9();
+    sy_port61();
+    sy_tray();
+    sy_hdd_info();
 #endif
 #ifndef PROBE_NO_GRAPHICS
     if (graphics) {
@@ -317,6 +320,9 @@ int main(void)
     sound_tests();
 #else
     out("sound: left out of this build");
+#endif
+#ifndef PROBE_NO_SYSTEM
+    sy_modes(video_set);         // last: sets each video mode the AV pack lists, then the probe's own again
 #endif
     if (!save_base[0]) out("not saved: run it from the hard disk");
     out("-- end --");
