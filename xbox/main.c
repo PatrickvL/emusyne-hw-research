@@ -39,6 +39,7 @@
 #include "tests/system/system.h"
 #include "tests/system/gpu_frontend.h"
 #include "tests/system/machine.h"         // after system.h: sy_* helpers
+#include "tests/system/cpu_timing.h"      // after system.h: sy_* helpers
 #endif
 #ifndef PROBE_NO_SOUND
 #include "tests/sound/sound.h"
@@ -290,6 +291,7 @@ int main(void)
     sy_port61();
     sy_tray();
     sy_hdd_info();
+    cpu_timing_tests();          // tm_*
 #endif
 #ifndef PROBE_NO_GRAPHICS
     if (graphics) {
